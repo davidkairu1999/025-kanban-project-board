@@ -17,3 +17,7 @@
 Screenshots are captured by production-browser tests using fictional starter content. This app has no internet collaboration; separate browser devices do not share boards.
 
 Deployment ownership, exact SHA, Actions and live URL are recorded by the release owner after publication. No guessed demonstration URL is a verification claim.
+
+## Verified release checkpoint
+
+The public repository, tested application SHA, successful workflow and verified live demonstration are recorded in [the release checkpoint](release.md). Application status is **Implemented**; personal learning remains pending.

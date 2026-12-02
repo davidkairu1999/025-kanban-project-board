@@ -46,3 +46,7 @@ Storage key: `project100:025:board:v1`. Browser storage is unencrypted and can b
 [Architecture](docs/architecture.md) · [Learning](docs/learning-guide.md) · [Verification](docs/verification.md) · [Demo](docs/demo.md) · [Project report](docs/project-report.md)
 
 Reserved independent challenge, **not implemented**: configurable work-in-progress limits with blocked moves, accessible announcements and tests. Personal learning remains pending.
+
+## Verified release checkpoint
+
+The public repository, tested application SHA, successful workflow and verified live demonstration are recorded in [the release checkpoint](docs/release.md). Application status is **Implemented**; personal learning remains pending.

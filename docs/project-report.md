@@ -1,25 +1,70 @@
 # Project 025 — Kanban Project Board
 
-2026-12-02. Status: LOCAL QA PASS; PUBLICATION PENDING. Personal learning pending.
+**PASS — Implemented. Personal learning remains pending; this is not Completed.**
+
+Verification date: 2026-12-02.
+
+## Published application evidence
+
+- Public repository: [025-kanban-project-board](https://github.com/davidkairu1999/025-kanban-project-board).
+- Verified application commit: [`b3bf6889223d6e7f0640cd2b7350544cbe4f33a1`](https://github.com/davidkairu1999/025-kanban-project-board/commit/b3bf6889223d6e7f0640cd2b7350544cbe4f33a1).
+- Matching successful validation/deployment: [GitHub Actions run 46923387478](https://github.com/davidkairu1999/025-kanban-project-board/actions/runs/46923387478).
+- Verified live HTTPS demonstration: [Kanban Project Board](https://davidkairu1999.github.io/025-kanban-project-board/).
+- The full 9-test browser suite passed against this live site on 2026-12-02, including project-specific functionality and responsive accessibility.
+
+The application commit above identifies the tested implementation. Later documentation-only checkpoints do not change that implementation. The consolidated batch release ledger records each final published HEAD and its matching workflow, plus the separate portfolio and master-index release SHAs.
 
 ## Implemented scope
 
-Moment: a fictional local studio board with three columns, typed immutable CRUD/moves/reorders, stable UUIDs, priorities, combined search/filtering, visible/full counts, pointer drag-and-drop and explicit keyboard/touch controls. Filtered reordering is deliberately paused. Versioned validated localStorage preserves malformed data and reports read/write/stale-tab errors.
+A local three-column Kanban board with stable-ID cards, pointer dragging, explicit keyboard movement, priorities, filtering, and validated persistent state. Personal learning remains pending.
 
-## Architecture and decisions
+Technologies: React 19, Strict TypeScript, Vite, CSS, Vitest, React Testing Library, Playwright, axe-core, ESLint, GitHub Actions, HTML Drag and Drop, localStorage.
 
-A pure reducer unifies interaction paths. Native pointer dragging avoids a dependency for this small scope; explicit movement remains essential. Ordered arrays and explicit filtered policies keep behavior deterministic. A snapshot check reduces accidental stale-tab replacement without claiming atomic transactions or remote collaboration.
+## Architecture
 
-## Verification and release evidence
+A pure typed reducer unifies CRUD, cross-column movement, and ordering through immutable arrays. React supplies pointer and explicit movement controls; versioned storage validation and snapshot checks expose corruption, write failures, and stale-tab edits.
 
-All seven required local commands passed. Vitest: 29 tests; V8 statements83.79% (150/179), branches82.35% (126/153), functions84.05% (58/69), lines93.61% (88/94). Playwright: 9 production tests passed, including real pointer dragging and keyboard controls; zero axe findings and no overflow/browser errors at375/768/1440px. Audit: zero known vulnerabilities. Production JavaScript233.67kB/gzip72.91kB; CSS13.37kB/gzip3.67kB. Repository, final SHA, matching workflow, verified live URL, portfolio release and index synchronization: pending release owner verification. See verification.md for actual measured local results and docs/screenshots for captured views.
+## Engineering challenges
 
-## Draft résumé evidence
+- Making pointer and keyboard movement share the same stable-ID ordering rules.
+- Defining predictable reordering when filters hide cards and exposing visible/full column counts.
+- Preserving malformed data and detecting stale stored snapshots without claiming transactional collaboration.
 
-“Implemented a typed React Kanban board with immutable card transitions, pointer and keyboard movement, runtime-validated persistent state and explicit filtered-ordering behavior; added failure-path and production-browser verification.”
+## Technical decisions
 
-This is implementation evidence, not a claim of personal mastery or real client/team adoption.
+- Use native pointer drag-and-drop plus explicit movement and ordering controls for keyboard/touch users.
+- Pause reordering while filters hide cards to avoid ambiguous placement.
+- Use namespaced versioned localStorage with a single-editing-tab limitation; reserve configurable WIP limits.
 
-## Reserved challenge and limitations
+## Verification evidence
 
-Not implemented: configurable WIP limits with blocked moves, accessible announcements and tests. Personal documentation review, walkthrough and independent change remain pending. The app uses unencrypted browser storage, has no remote synchronization or undo, and supports one editing tab; concurrent read/write races remain possible despite snapshot checks. Touch users use explicit movement controls. Browser/automated accessibility coverage is bounded.
+- 29 unit/component tests and 9 production-browser tests passed, including real pointer dragging and keyboard movement.
+- V8 coverage: 83.79% statements, 82.35% branches, 84.05% functions, and 93.61% lines.
+- Zero axe violations and no document overflow or unexpected browser errors at 375/768/1440px.
+- Clean install, lint, strict typecheck, build, and audit passed with zero reported dependency vulnerabilities.
+
+All required local commands ran: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`, `npm audit`. Coverage is measured unit/component coverage within each documented source scope; browser-only behavior is additional evidence. Automated accessibility checks do not establish full WCAG compliance.
+
+Actual functioning-application screenshots: [375px](screenshots/board-375.png) · [768px](screenshots/board-768.png) · [1440px](screenshots/board-1440.png).
+
+## Documentation
+
+[Setup](../README.md), [architecture](architecture.md), [verification and production asset sizes](verification.md), [demo](demo.md), [learning guide](learning-guide.md), [release checkpoint](release.md).
+
+## Limitations
+
+Native pointer drag has explicit keyboard/touch alternatives. Reordering pauses while filters hide cards. Snapshot checks reduce stale-tab overwrites but localStorage is not a transactional collaboration service.
+
+## Reserved independent challenge
+
+Add configurable work-in-progress limits with blocked moves, accessible announcements, and tests. **Unimplemented and reserved for the learner.**
+
+- Pending personal review: immutable board transitions, stable ordering, and pointer/keyboard parity.
+- Pending personal walkthrough: filtered-ordering policy, persistence validation, and stale-snapshot limits.
+- Pending independent practice: configurable WIP limits with blocked moves, accessible announcements, and tests.
+
+Documentation review: **pending**. Personal code walkthrough: **pending**. Independently implemented change: **pending**. No personal mastery or real commercial impact is claimed.
+
+## Evidence-based draft résumé bullet
+
+Built kanban project board using React and strict TypeScript; a pure typed reducer unifies CRUD, cross-column movement, and ordering through immutable arrays. React supplies pointer and explicit movement controls; versioned storage validation and snapshot checks expose corruption, write failures, and stale-tab edits. Verified with 29 unit/component tests, 9 production-browser tests, responsive accessibility scans and a successful GitHub Pages deployment. This draft describes engineering evidence, not completed personal study.

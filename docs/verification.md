@@ -33,3 +33,7 @@ Vite reported HTML **0.58 kB** / gzip **0.38 kB**; CSS **13.37 kB** / gzip **3.6
 ## Release checks
 
 Remote publication, matching Actions, live HTTPS behavior, portfolio integration and master-index synchronization are pending the release owner's separate verification. Personal learning gates remain pending. No remote collaboration, full browser matrix or full assistive-technology audit is claimed.
+
+## Verified release checkpoint
+
+The public repository, tested application SHA, successful workflow and verified live demonstration are recorded in [the release checkpoint](release.md). Application status is **Implemented**; personal learning remains pending.
