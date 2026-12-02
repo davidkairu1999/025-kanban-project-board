@@ -1,0 +1,62 @@
+import { expect, test } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+const key = 'project100:025:board:v1'
+
+test('CRUD, stable identity, reload, and destructive confirmation', async ({ page }) => {
+  await page.goto('./'); await page.getByRole('button', { name: /New card/ }).click()
+  await page.getByLabel('Title', { exact: true }).fill('Plan a small experiment'); await page.getByLabel('Description').fill('Synthetic testing card'); await page.getByRole('button', { name: 'Create card' }).click()
+  const id = await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{}').cards.find((card: { title: string }) => card.title === 'Plan a small experiment').id, key)
+  expect(id).toMatch(/^[0-9a-f-]{36}$/)
+  await page.getByRole('button', { name: 'Edit Plan a small experiment' }).click(); await page.getByLabel('Title', { exact: true }).fill('Refined experiment'); await page.getByRole('button', { name: 'Save changes' }).click(); await page.reload()
+  await expect(page.getByRole('heading', { name: 'Refined experiment' })).toBeVisible()
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{}').cards.find((card: { title: string }) => card.title === 'Refined experiment').id, key)).toBe(id)
+  page.once('dialog', dialog => dialog.dismiss()); await page.getByRole('button', { name: 'Delete Refined experiment' }).click(); await expect(page.getByRole('heading', { name: 'Refined experiment' })).toBeVisible()
+  page.once('dialog', dialog => dialog.accept()); await page.getByRole('button', { name: 'Delete Refined experiment' }).click(); await expect(page.getByRole('heading', { name: 'Refined experiment' })).toHaveCount(0)
+})
+test('keyboard movement/order and filtered reorder rules', async ({ page }) => {
+  await page.goto('./')
+  const up = page.getByRole('button', { name: 'Move Map keyboard journeys up' }); await up.focus(); await page.keyboard.press('Enter')
+  await expect(page.locator('.column-0 article').first()).toContainText('Map keyboard journeys')
+  await page.getByLabel('Move Map keyboard journeys', { exact: true }).selectOption('Done')
+  await expect(page.locator('.column-2 article').last()).toContainText('Map keyboard journeys')
+  await page.getByRole('searchbox').fill('keyboard'); await expect(page.getByRole('button', { name: 'Move Map keyboard journeys up' })).toBeDisabled()
+  await expect(page.locator('article')).toHaveAttribute('draggable', 'false')
+  await page.getByLabel('Move Map keyboard journeys', { exact: true }).selectOption('To Do'); await page.getByRole('button', { name: 'Reset filters' }).click()
+  await expect(page.locator('.column-0 article').last()).toContainText('Map keyboard journeys')
+})
+test('pointer drag moves between columns and reorders before another card', async ({ page }) => {
+  await page.goto('./')
+  const source = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Sketch the welcome screen' }) })
+  const target = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Build the project cards' }) })
+  await source.dragTo(target)
+  await expect(page.locator('.column-1 article').first()).toContainText('Sketch the welcome screen')
+  const color = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Gather color inspiration' }) })
+  const keyboard = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Map keyboard journeys' }) })
+  await color.dragTo(keyboard)
+  await expect(page.locator('.column-0 article').first()).toContainText('Gather color inspiration')
+  await page.reload(); await expect(page.locator('.column-1 article').first()).toContainText('Sketch the welcome screen')
+})
+test('search/priority combine, counts reflect visible/full, and empty reset works', async ({ page }) => {
+  await page.goto('./'); await page.getByRole('searchbox').fill('keyboard'); await page.locator('.priority-filter select').selectOption('High')
+  await expect(page.locator('article')).toHaveCount(0); await expect(page.getByRole('heading', { name: 'No matching cards' })).toHaveCount(3)
+  await expect(page.locator('.column-0 .column-count')).toHaveText('0/3')
+  await page.getByRole('button', { name: 'Reset filters' }).click(); await expect(page.locator('article')).toHaveCount(6)
+})
+test('malformed records are preserved and storage failures are visible', async ({ page }) => {
+  await page.addInitScript(key => localStorage.setItem(key, 'broken-board'), key); await page.goto('./')
+  await expect(page.getByRole('alert')).toContainText('editing is paused'); await expect(page.getByRole('button', { name: /New card/ })).toBeDisabled(); expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe('broken-board')
+})
+test('failed writes retain in-memory changes and original storage', async ({ page }) => {
+  await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('Quota full', 'QuotaExceededError') } }); await page.goto('./')
+  await page.getByRole('button', { name: 'Move Map keyboard journeys up' }).click()
+  await expect(page.getByRole('alert')).toContainText('could not be saved'); await expect(page.locator('.column-0 article').first()).toContainText('Map keyboard journeys'); expect(await page.evaluate(key => localStorage.getItem(key), key)).toBeNull()
+})
+for (const width of [375, 768, 1440]) test(`responsive ${width}: functional rendering, keyboard, accessibility, screenshot`, async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message)); page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) }); page.on('requestfailed', request => errors.push(request.url()))
+  await page.setViewportSize({ width, height: 1000 }); const response = await page.goto('./'); expect(response?.status()).toBe(200)
+  await page.keyboard.press('Tab'); await expect(page.getByRole('link', { name: 'Skip to board' })).toBeFocused(); await page.keyboard.press('Enter'); await expect(page.locator('#board')).toBeFocused()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([])
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.screenshot({ path: `docs/screenshots/board-${width}.png`, fullPage: true }); expect(errors).toEqual([])
+})
